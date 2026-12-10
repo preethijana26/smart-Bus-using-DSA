@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBus - Bus Reservation Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SITE HEADER -->
+    <header class="top">
+        <div class="top-main">
+            <button class="brand-lockup" type="button" onclick="returnHome()" aria-label="SmartBus home">
+                <span class="bus-icon" aria-hidden="true">🚌</span>
+                <span class="brand-copy"><strong>SmartBus</strong><small>Travel made simple</small></span>
+            </button>
+            <nav class="site-nav" aria-label="Main navigation">
+                <button type="button" class="site-nav-link active" data-site-nav="home" onclick="returnHome()">Home</button>
+                <button type="button" class="site-nav-link" data-site-nav="tickets" onclick="startReservation()">Book Tickets</button>
+                <button type="button" class="site-nav-link" data-site-nav="tracking" onclick="showJourneyPlanner()">Track Bus</button>
+                <button type="button" class="site-nav-link" data-site-nav="bookings" onclick="openMyBookings()">My Bookings</button>
+            </nav>
+            <button class="profile-button" type="button" onclick="openProfile()">
+                <span class="profile-avatar" aria-hidden="true">👤</span>
+                <span id="profileLabel">Login</span>
+            </button>
+        </div>
+        <div id="bookingProgress" class="booking-progress" role="status" aria-live="polite" hidden>
+            <span id="bookingProgressLabel">Step 1 of 6 · Login</span>
+            <ol class="booking-progress-steps" aria-label="Booking steps">
+                <li data-progress-step="1"><span>1</span><small>Login</small></li>
+                <li data-progress-step="2"><span>2</span><small>Bus</small></li>
+                <li data-progress-step="3"><span>3</span><small>Seats</small></li>
+                <li data-progress-step="4"><span>4</span><small>Passenger</small></li>
+                <li data-progress-step="5"><span>5</span><small>Payment</small></li>
+                <li data-progress-step="6"><span>6</span><small>Confirm</small></li>
+            </ol>
+            <div class="booking-progress-track" aria-hidden="true"><span id="bookingProgressBar"></span></div>
+        </div>
+    </header>
+
+
+    <!-- ================= USER LOGIN ================= -->
+
+    <section class="page hidden" id="userLogin">
+
+        <div class="content">
+
+            <div class="step">STEP 1 OF 6</div>
+
+            <h2>👤 User Login</h2>
+            <p id="loginNotice" class="login-notice hidden" role="status" aria-live="polite"></p>
+
+            <label for="userName">Name</label>
+            <input type="text" id="userName" placeholder="Enter your name">
+
+            <label for="phoneNumber">Phone Number</label>
+            <input
+                type="tel"
+                id="phoneNumber"
+                maxlength="10"
+                placeholder="Enter 10-digit phone number"
+            >
+
+            <button class="primary-btn" onclick="loginUser()">
+                Login →
+            </button>
+
+            <div class="divider">OR</div>
+
+            <button class="secondary-btn" onclick="showPage('adminLogin')">
+                👨‍💼 Admin Login
+            </button>
+            <button class="back-btn" type="button" onclick="returnHome()">
+                ← Back to Home
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ADMIN LOGIN ================= -->
+
+    <section class="page hidden" id="adminLogin">
+
+        <div class="content">
+
+            <div class="step">ADMIN ACCESS</div>
+
+            <h2>👨‍💼 Admin Login</h2>
+
+            <label>Username</label>
+            <input
+                type="text"
+                id="adminUsername"
+                placeholder="Enter username"
+            >
+
+            <label>Password</label>
+
+            <div class="password-box">
+                <input
+                    type="password"
+                    id="adminPassword"
+                    placeholder="Enter password"
+                >
+                <span onclick="togglePassword()" id="eye">👁️</span>
+            </div>
+
+            <button class="primary-btn" onclick="loginAdmin()">
+                Admin Login →
+            </button>
+
+            <button class="back-btn" onclick="showPage('userLogin')">
+                ← Back to User Login
+            </button>
+
+        </div>
+
+    </section>
+
+   
+    <!-- ================= WELCOME ================= -->
+    <section class="page hidden homepage-page" id="welcome">
+        <div class="homepage-shell">
+            <section class="home-hero" aria-labelledby="welcomeTitle">
+                <div class="home-hero-copy">
+                    <span class="home-eyebrow"><span></span> YOUR NEXT TRIP, MADE EASY</span>
+                    <h2 id="welcomeTitle">Your Journey Starts Here</h2>
+                    <p>Find your route, choose your ride, and get ready for a more comfortable journey.</p>
+                    <div class="home-travel-points" aria-label="SmartBus booking features">
+                        <span><i aria-hidden="true">✓</i> Clear fares</span>
+                        <span><i aria-hidden="true">✓</i> Choose your seat</span>
+                        <span><i aria-hidden="true">✓</i> Easy booking</span>
+                    </div>
+                </div>
+                <div class="home-journey-art" aria-hidden="true">
+                    <div class="journey-orbit orbit-one"></div>
+                    <div class="journey-orbit orbit-two"></div>
+                    <div class="journey-route-line"><span></span><span></span></div>
+                    <div class="journey-city city-origin">BLR</div>
+                    <div class="journey-city city-destination">YOUR<br>STOP</div>
+                    <div class="journey-bus">🚌</div>
+                    <span class="journey-art-caption">Good journeys<br>start with a plan.</span>
+                </div>
+
+                <form id="homeSearchForm" class="home-search-card">
+                    <div class="home-search-heading">
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <div>
+                            <h3>Find your bus</h3>
+                            <p>Choose your route and travel date</p>
+                        </div>
+                    </div>
+                    <div class="home-search-fields">
+                        <div class="home-search-field">
+                            <label for="homeFromCity">From</label>
+                            <select id="homeFromCity" required>
+                                <option value="">Select departure city</option>
+                            </select>
+                        </div>
+                        <span class="search-route-arrow" aria-hidden="true">→</span>
+                        <div class="home-search-field">
+                            <label for="homeToCity">To</label>
+                            <select id="homeToCity" required>
+                                <option value="">Select destination</option>
+                            </select>
+                        </div>
+                        <div class="home-search-field home-date-field">
+                            <label for="homeJourneyDate">Journey date</label>
+                            <input id="homeJourneyDate" type="date" required>
+                        </div>
+                        <button class="home-search-submit" type="submit">
+                            Search Buses <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                    <p id="homeSearchStatus" class="home-search-status" role="status" aria-live="polite">
+                        Search scheduled SmartBus routes. Dates are available for the next six days.
+                    </p>
+                </form>
+            </section>
+
+            <section class="home-section home-routes-section" aria-labelledby="popularRoutesHeading">
+                <div class="home-section-heading">
+                    <div>
+                        <span class="home-section-kicker">PLAN YOUR NEXT RIDE</span>
+                        <h2 id="popularRoutesHeading">Popular routes</h2>
+                        <p>Explore the routes currently available in the SmartBus schedule.</p>
+                    </div>
+                    <button class="home-text-link" type="button" onclick="startReservation()">
+                        View all buses <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+                <div id="popularRouteList" class="popular-route-list" aria-label="Available SmartBus routes"></div>
+            </section>
+
+            <section class="home-benefits" aria-label="SmartBus features">
+                <article class="home-benefit">
+                    <span class="benefit-icon" aria-hidden="true">↗</span>
+                    <div><h3>Plan with confidence</h3><p>Browse scheduled routes and departure times before you choose.</p></div>
+                </article>
+                <article class="home-benefit">
+                    <span class="benefit-icon benefit-icon-teal" aria-hidden="true">▦</span>
+                    <div><h3>Choose your seat</h3><p>Review seat availability and select seats before confirming.</p></div>
+                </article>
+                <article class="home-benefit">
+                    <span class="benefit-icon benefit-icon-blue" aria-hidden="true">✓</span>
+                    <div><h3>Keep trips together</h3><p>View your confirmed reservations in your booking history.</p></div>
+                </article>
+            </section>
+
+            <section class="home-cta">
+                <div><span>READY WHEN YOU ARE</span><h2>Make your next trip a little easier.</h2></div>
+                <button type="button" onclick="startReservation()">Book your ticket <span aria-hidden="true">→</span></button>
+            </section>
+        </div>
+    </section>
+<!-- ================= JOURNEY PLANNER ================= -->
+
+<section class="page hidden" id="journeyPlanner">
+
+    <div class="content">
+
+        <div class="step">BFS • ROUTE PLANNER</div>
+
+        <h2>🗺️ Plan Your Journey</h2>
+
+        <p class="info">
+            Find a connected route with BFS. The route uses the fewest stops;
+            kilometres are estimated from sample road distances.
+        </p>
+
+        <label for="journeyStart">Starting city</label>
+        <select id="journeyStart">
+            <option value="">Choose starting city</option>
+        </select>
+
+        <label for="journeyDestination">Destination</label>
+        <select id="journeyDestination">
+            <option value="">Choose destination</option>
+        </select>
+
+        <button class="primary-btn" onclick="planJourney()">
+            Find BFS Route
+        </button>
+
+        <div class="route-map-card">
+            <div class="route-map-heading">
+                <strong>Route network</strong>
+                <span>Tap Find BFS Route to highlight your journey</span>
+            </div>
+            <div class="route-map-legend">
+                <span><i class="legend-dot legend-city"></i> Bus stop</span>
+                <span><i class="legend-dot legend-route"></i> Route distance</span>
+                <span><i class="legend-dot legend-selected"></i> Your BFS route</span>
+            </div>
+            <svg id="routeMap" class="route-map" viewBox="0 0 640 360"
+                role="img" aria-label="Bus route network graph showing cities and distances">
+                <g id="routeMapEdges"></g>
+                <g id="routeMapLabels"></g>
+                <g id="routeMapNodes"></g>
+                <g id="routeMapBus" class="route-map-bus hidden">
+                    <circle r="13"></circle>
+                    <text y="4">BUS</text>
+                </g>
+            </svg>
+            <p id="journeyResult" class="route-map-summary" aria-live="polite">
+                Select your starting city and destination to highlight a route.
+            </p>
+        </div>
+
+        <div id="trackingPanel" class="tracking-panel hidden">
+            <h3>🚌 Bus Tracking</h3>
+            <p class="tracking-demo-notice">
+                Accelerated demo simulation only: this project has no live bus
+                GPS or tracking service. The bus position below is not real
+                vehicle telemetry.
+            </p>
+
+            <div class="tracking-stats">
+                <p><strong>Current stop:</strong> <span id="trackingCurrentCity">—</span></p>
+                <p><strong>Next stop:</strong> <span id="trackingNextStop">—</span></p>
+                <p><strong>Distance:</strong> <span id="trackingDistance">0 km</span></p>
+                <p><strong>Remaining:</strong> <span id="trackingRemaining">—</span></p>
+            </div>
+
+            <div class="tracking-progress" role="progressbar"
+                aria-label="Simulated journey progress" aria-valuemin="0"
+                aria-valuemax="100" aria-valuenow="0">
+                <div id="trackingProgress" class="tracking-progress-bar"></div>
+            </div>
+            <p id="trackingStatus" class="tracking-status" aria-live="polite">
+                Ready to start demo tracking.
+            </p>
+
+            <button id="trackingButton" class="primary-btn" onclick="startJourneyTracking()">
+                Start demo tracking
+            </button>
+
+        </div>
+
+        <button class="back-btn" onclick="showPage('welcome')">
+            ← Back to Home
+        </button>
+
+    </div>
+
+</section>
+<!-- ================= ADMIN DASHBOARD ================= -->
+
+<section class="page hidden" id="adminDashboard">
+
+    <div class="content">
+
+        <div class="step">ADMIN PANEL</div>
+
+        <h2>👨‍💼 Admin Dashboard</h2>
+
+        <p class="info">
+            Welcome Admin. Manage SmartBus from here.
+        </p>
+
+        <button class="feature-btn" onclick="showAdminHistory()">
+            📚 Reservation Records
+        </button>
+        <button class="feature-btn" onclick="openPhase3Demo()">
+            📊 Bus Search &amp; Route Insights
+        </button>
+        <button class="feature-btn" onclick="openPhase4Demo()">
+            🧮 Smart Allocation &amp; Optimization
+        </button>
+        <button class="feature-btn" onclick="showPriorityQueue()">
+    👥 Waiting List Management
+</button>
+
+        <button class="feature-btn" onclick="showEmergency()">
+            🚨 Travel Safety &amp; Assistance
+        </button>
+
+        <button class="back-btn" onclick="logoutAdmin()">
+            ← Sign Out
+        </button>
+
+    </div>
+
+</section>
+
+    <!-- ================= PRIORITY QUEUE ================= -->
+
+    <section class="page hidden" id="priorityQueue">
+
+        <div class="content">
+
+            <div class="step">PHASE 1 • PRIORITY QUEUE</div>
+
+            <h2>👥 Priority Waiting List</h2>
+
+            <p class="info">
+                Passengers are served according to priority.
+            </p>
+
+            <label>Passenger Name</label>
+            <input
+                type="text"
+                id="priorityPassengerName"
+                placeholder="Enter passenger name"
+            >
+
+            <label>Phone Number</label>
+            <input
+                type="tel"
+                id="priorityPassengerPhone"
+                maxlength="10"
+                placeholder="Enter 10-digit phone number"
+            >
+
+            <label>Passenger Category</label>
+
+            <select id="priorityCategory">
+                <option value="1">1 - Physically Challenged</option>
+                <option value="2">2 - Senior Citizen</option>
+                <option value="3">3 - Normal Passenger</option>
+            </select>
+
+            <button class="primary-btn" onclick="addPriorityPassenger()">
+                Add to Waiting List
+            </button>
+
+            <div class="priority-info">
+                <strong>Priority Order</strong>
+                <span>1. Physically Challenged</span>
+                <span>2. Senior Citizen</span>
+                <span>3. Normal Passenger</span>
+            </div>
+
+            <h3>Current Waiting List</h3>
+
+            <div id="waitingList" class="waiting-list">
+                No passengers in waiting list.
+            </div>
+
+            <button class="primary-btn" onclick="servePriorityPassenger()">
+                Serve Next Passenger
+            </button>
+
+            <button class="back-btn" onclick="showPage('adminDashboard')">
+                ← Back to Admin Dashboard
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= EMERGENCY ================= -->
+
+    <section class="page hidden" id="emergency">
+
+        <div class="content">
+
+            <div class="step">TRAVEL SAFETY &amp; ASSISTANCE</div>
+
+            <h2>🚨 Travel Safety &amp; Assistance</h2>
+
+            <p class="info">
+                Report a breakdown and arrange an alternative bus.
+            </p>
+
+            <label>Select Bus</label>
+
+            <select id="emergencyBus">
+                <option>SmartBus Express</option>
+                <option>SmartBus Premium</option>
+                <option>SmartBus Travels</option>
+            </select>
+
+            <label>Problem</label>
+
+            <select id="emergencyProblem">
+                <option>Puncture</option>
+                <option>Engine Problem</option>
+                <option>Other Breakdown</option>
+            </select>
+
+            <label>Passenger Destination</label>
+
+            <input
+                type="text"
+                id="emergencyDestination"
+                placeholder="Enter destination"
+            >
+
+            <button class="primary-btn" onclick="arrangeAlternativeBus()">
+                🚍 Arrange Alternative Bus
+            </button>
+
+            <div id="emergencyResult" class="result-box hidden"></div>
+
+            <button class="back-btn" onclick="goBackFromEmergency()">
+                ← Back
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= PASSENGER ================= -->
+
+    <section class="page hidden" id="stepPassenger">
+
+        <div class="content">
+
+            <div class="step">STEP 4 OF 6</div>
+
+            <h2>👤 Passenger Details</h2>
+
+            <label>Passenger Name</label>
+            <input type="text" id="passengerName">
+
+            <label>Phone Number</label>
+            <input type="tel" id="passengerPhone" maxlength="10">
+            <p id="passengerStatus" class="phase3-status" role="status" aria-live="polite"></p>
+
+            <button class="primary-btn" onclick="showPayment()">
+                Continue to Payment →
+            </button>
+
+            <button class="back-btn" onclick="goToSeatStep()">
+                ← Back
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= BUS ================= -->
+
+    <section class="page hidden" id="stepBus">
+
+        <div class="content">
+
+            <div class="step">STEP 2 OF 6</div>
+
+            <h2>🚌 Choose Your Bus</h2>
+
+            <section class="phase3-tools" aria-labelledby="phase3Heading">
+                <div class="phase3-heading">
+                    <h3 id="phase3Heading">🔎 Search and Sort</h3>
+                    <span>Data Structures • Phase 3</span>
+                </div>
+                <form id="busSearchForm" class="phase3-search">
+                    <div class="phase3-field">
+                        <label for="busSearchId">Bus ID</label>
+                        <input id="busSearchId" type="text" inputmode="numeric" autocomplete="off"
+                               placeholder="e.g. 105" aria-describedby="phase3Status">
+                    </div>
+                    <div class="phase3-field">
+                        <label for="busSearchMethod">Search method</label>
+                        <select id="busSearchMethod">
+                            <option value="linear">Linear Search</option>
+                            <option value="binary">Binary Search</option>
+                        </select>
+                    </div>
+                    <button class="primary-btn" type="submit">Search</button>
+                </form>
+                <div class="phase3-actions">
+                    <label class="sort-field" for="busSortOrder">Sort by</label>
+                    <select id="busSortOrder" aria-label="Sort by">
+                        <option value="" selected>Choose order</option>
+                        <option value="price">Price: Low to High</option>
+                        <option value="departure">Departure: Earliest First</option>
+                    </select>
+                </div>
+                <p id="phase3Status" class="phase3-status" role="status" aria-live="polite">
+                    Search by Bus ID or sort the bus list below.
+                </p>
+            </section>
+
+            <div id="busList" class="bus-list" aria-label="Available buses"></div>
+
+            <button class="back-btn" onclick="showPage('welcome')">
+                ← Back
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- ================= PHASE 3 DEMONSTRATION ================= -->
+
+    <section class="page hidden" id="phase3Demo">
+        <div class="content phase3-demo-page">
+            <div class="step">DATA STRUCTURES • PHASE 3</div>
+            <h2>Bus Search &amp; Route Insights</h2>
+            <p class="info">Run each algorithm against the SmartBus catalog of three available buses.</p>
+            <div class="phase3-demo-search">
+                <label for="phase3DemoBusId">Bus ID for search demonstrations</label>
+                <input id="phase3DemoBusId" type="text" inputmode="numeric" autocomplete="off"
+                       placeholder="Enter a Bus ID, e.g. 105">
+            </div>
+            <div class="phase3-demo-actions">
+                <button class="secondary-btn" type="button" data-phase3-demo="linear">Linear Search</button>
+                <button class="secondary-btn" type="button" data-phase3-demo="binary">Binary Search</button>
+                <button class="secondary-btn" type="button" data-phase3-demo="price">Insertion Sort</button>
+                <button class="secondary-btn" type="button" data-phase3-demo="departure">Quick Sort</button>
+            </div>
+            <p id="phase3DemoOutput" class="phase3-demo-output" role="status" aria-live="polite">
+                Enter a Bus ID to demonstrate searching, or run a sorting algorithm.
+            </p>
+            <button class="back-btn" type="button" onclick="closePhase3Demo()">← Back to Booking</button>
+        </div>
+    </section>
+
+    <!-- ================= PHASE 4 ALGORITHMS ================= -->
+
+    <section class="page hidden" id="phase4Demo">
+        <div class="content phase4-demo-page">
+            <header class="phase4-hero">
+                <div class="phase4-hero-copy">
+                    <span class="phase4-eyebrow">SMARTBUS LEARNING LAB <span>•</span> PHASE 04</span>
+                    <h2>Algorithms for real journeys</h2>
+                    <p>Explore seat allocation, passenger seating preferences, and route search using the SmartBus schedule.</p>
+                </div>
+                <button class="phase4-back-btn" type="button" onclick="closePhase4Demo()">
+                    <span aria-hidden="true">←</span> Back
+                </button>
+                <div class="phase4-hero-meta" aria-label="Three interactive SmartBus algorithm demonstrations">
+                    <span>03</span> SmartBus problems <i aria-hidden="true"></i> live examples
+                </div>
+            </header>
+
+            <section class="phase4-techniques" aria-label="Algorithm technique overview">
+                <article class="phase4-technique">
+                    <span class="phase4-technique-mark phase4-mark-greedy" aria-hidden="true">G</span>
+                    <div><h3>Greedy</h3><p>Assign the lowest-numbered available seats first.</p></div>
+                </article>
+                <article class="phase4-technique">
+                    <span class="phase4-technique-mark phase4-mark-dp" aria-hidden="true">DP</span>
+                    <div><h3>Dynamic programming</h3><p>Maximize total entered seat-preference scores.</p></div>
+                </article>
+                <article class="phase4-technique">
+                    <span class="phase4-technique-mark phase4-mark-backtrack" aria-hidden="true">↶</span>
+                    <div><h3>Backtracking</h3><p>Search simple routes in the connected city graph.</p></div>
+                </article>
+            </section>
+
+            <section class="phase4-context-panel" aria-labelledby="phase4ContextHeading">
+                <div>
+                    <span class="phase4-technique-label">CURRENT SMARTBUS SCHEDULE</span>
+                    <h3 id="phase4ContextHeading">Choose a bus and travel date</h3>
+                    <p id="phase4RouteSummary">Availability uses the current seat map and this session’s confirmed bookings.</p>
+                </div>
+                <div class="phase4-context-fields">
+                    <div class="phase4-field">
+                        <label for="phase4BusSelect">Bus</label>
+                        <select id="phase4BusSelect"></select>
+                    </div>
+                    <div class="phase4-field">
+                        <label for="phase4DateSelect">Travel date</label>
+                        <select id="phase4DateSelect"></select>
+                    </div>
+                </div>
+            </section>
+
+            <div class="phase4-panels">
+                <section class="phase4-panel phase4-card-greedy" aria-labelledby="phase4GreedyHeading">
+                    <div class="phase4-panel-heading">
+                        <span class="phase4-letter">A</span>
+                        <div>
+                            <span class="phase4-technique-label">GREEDY TECHNIQUE</span>
+                            <h3 id="phase4GreedyHeading">Greedy Seat Allocation</h3>
+                            <p>Choose the lowest-numbered available seats first. This rule is deterministic, not optimal for every seating preference.</p>
+                        </div>
+                    </div>
+                    <div class="phase4-field">
+                        <label for="phase4GreedyCount">Number of seats required</label>
+                        <input id="phase4GreedyCount" type="number" min="1" max="20" step="1" value="2">
+                    </div>
+                    <p id="phase4AvailableSeats" class="phase4-help">Choose a bus and date to view available seats.</p>
+                    <button class="primary-btn phase4-run-btn" type="button" onclick="runPhase4Greedy()">
+                        Run Greedy Seat Allocation <span aria-hidden="true">→</span>
+                    </button>
+                    <button id="phase4UseGreedySeats" class="phase4-use-seats" type="button" onclick="usePhase4GreedySeats()" disabled>
+                        Use these seats in booking
+                    </button>
+                    <div class="phase4-result-card">
+                        <div class="phase4-result-heading"><span>ALLOCATION RESULT</span><span id="phase4GreedyResult-label">Awaiting run</span></div>
+                        <pre id="phase4GreedyResult" class="phase4-result" data-status="idle" role="status" aria-live="polite">Available seats will be read from the selected bus, date, and current session bookings.</pre>
+                    </div>
+                </section>
+
+                <section class="phase4-panel phase4-card-dp" aria-labelledby="phase4DpHeading">
+                    <div class="phase4-panel-heading">
+                        <span class="phase4-letter">B</span>
+                        <div>
+                            <span class="phase4-technique-label">DYNAMIC PROGRAMMING</span>
+                            <h3 id="phase4DpHeading">Seat Preference Optimization</h3>
+                            <p>Assign each demo passenger one distinct available seat to maximize the total preference score.</p>
+                        </div>
+                    </div>
+                    <div class="phase4-field">
+                        <label for="phase4Preferences">Demo passenger preferences <span>score 1–5</span></label>
+                        <textarea id="phase4Preferences" rows="3" aria-describedby="phase4PreferencesHelp"></textarea>
+                        <p id="phase4PreferencesHelp" class="phase4-help">One row per demo passenger: <code>P1: 1A=5, 1B=3</code>. Only entered preferences are allowed. These scores are examples, not real customer data.</p>
+                    </div>
+                    <button class="primary-btn phase4-run-btn" type="button" onclick="runPhase4SeatOptimization()">
+                        Optimize seat assignments <span aria-hidden="true">→</span>
+                    </button>
+                    <div class="phase4-result-card">
+                        <div class="phase4-result-heading"><span>OPTIMIZATION RESULT</span><span id="phase4DpResult-label">Awaiting run</span></div>
+                        <pre id="phase4DpResult" class="phase4-result" data-status="idle" role="status" aria-live="polite">The DP algorithm compares valid one-seat-per-passenger assignments using your entered scores.</pre>
+                    </div>
+                </section>
+
+                <section class="phase4-panel phase4-card-backtrack" aria-labelledby="phase4RouteHeading">
+                    <div class="phase4-panel-heading">
+                        <span class="phase4-letter">C</span>
+                        <div>
+                            <span class="phase4-technique-label">BACKTRACKING</span>
+                            <h3 id="phase4RouteHeading">Bus Route Search</h3>
+                            <p>Find a simple path using recursive exploration and backtracking. The first valid route follows graph adjacency order; it is not necessarily shortest.</p>
+                        </div>
+                    </div>
+                    <div class="phase4-route-fields">
+                        <div class="phase4-field">
+                            <label for="phase4RouteSource">Source city</label>
+                            <select id="phase4RouteSource"></select>
+                        </div>
+                        <div class="phase4-field">
+                            <label for="phase4RouteDestination">Destination city</label>
+                            <select id="phase4RouteDestination"></select>
+                        </div>
+                        <div class="phase4-field">
+                            <label for="phase4MaxStops">Maximum stops <span>optional, intermediate cities</span></label>
+                            <input id="phase4MaxStops" type="number" min="0" step="1" placeholder="No limit">
+                        </div>
+                    </div>
+                    <button class="primary-btn phase4-run-btn" type="button" onclick="runPhase4RouteSearch()">
+                        Find route with backtracking <span aria-hidden="true">→</span>
+                    </button>
+                    <div class="phase4-result-card">
+                        <div class="phase4-result-heading"><span>ROUTE RESULT</span><span id="phase4RouteResult-label">Awaiting search</span></div>
+                        <pre id="phase4RouteResult" class="phase4-result" data-status="idle" role="status" aria-live="polite">Choose connected cities to explore a route in the Phase 2 graph.</pre>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="phase4-booking-note">
+                <span aria-hidden="true">ⓘ</span>
+                <p><strong>Demo data:</strong> Seat availability is computed from the actual seat map and this page’s in-memory reservations. DP preference scores are entered demonstration values, not stored passenger profiles. Greedy suggestions can be transferred into the existing booking workflow for confirmation.</p>
+            </aside>
+        </div>
+    </section>
+
+
+    <!-- ================= SEATS ================= -->
+
+    <section class="page hidden" id="stepSeat">
+        <div class="seat-booking-shell">
+            <div class="seat-page-heading">
+                <div>
+                    <div class="step">STEP 3 OF 6</div>
+                    <h2>Choose your seats</h2>
+                    <p>Select your travel date, then choose seats or ask SmartBus to suggest them.</p>
+                </div>
+                <button class="seat-back-link" type="button" onclick="showPage('stepBus')">← Change bus</button>
+            </div>
+
+            <section id="tripInfo" class="trip-info seat-trip-summary" aria-label="Selected journey"></section>
+
+            <section class="seat-date-panel" aria-labelledby="seatDateHeading">
+                <div class="seat-section-heading">
+                    <div><span class="seat-section-kicker">YOUR JOURNEY</span><h3 id="seatDateHeading">Select a travel date</h3></div>
+                    <span class="seat-date-hint">Available for the next 6 days</span>
+                </div>
+                <div id="dateList" class="date-list" aria-label="Available travel dates"></div>
+            </section>
+
+            <div class="seat-selection-grid">
+                <section class="seat-map-card" aria-labelledby="seatMapHeading">
+                    <div class="seat-section-heading seat-map-heading">
+                        <div><span class="seat-section-kicker">SEAT PLAN</span><h3 id="seatMapHeading">Select your seats</h3></div>
+                        <span id="seatMapCount" class="seat-map-count">0 selected</span>
+                    </div>
+                    <div class="seat-legend" aria-label="Seat availability legend">
+                        <span><i class="legend-dot available"></i>Available</span>
+                        <span><i class="legend-dot booked"></i>Booked</span>
+                        <span><i class="legend-dot selected"></i>Selected</span>
+                    </div>
+                    <div class="bus-layout" aria-label="Bus seat map">
+                        <div class="bus-front"><span class="driver-wheel" aria-hidden="true">◉</span><strong>DRIVER</strong></div>
+                        <div class="seat-row">
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 1A">1A</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 1B">1B</button>
+                            <span class="seat-aisle" aria-hidden="true">1</span>
+                            <button class="seat booked" type="button" disabled aria-label="Seat 1C, booked">1C</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 1D">1D</button>
+                        </div>
+                        <div class="seat-row">
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 2A">2A</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 2B">2B</button>
+                            <span class="seat-aisle" aria-hidden="true">2</span>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 2C">2C</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 2D">2D</button>
+                        </div>
+                        <div class="seat-row">
+                            <button class="seat booked" type="button" disabled aria-label="Seat 3A, booked">3A</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 3B">3B</button>
+                            <span class="seat-aisle" aria-hidden="true">3</span>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 3C">3C</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 3D">3D</button>
+                        </div>
+                        <div class="seat-row">
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 4A">4A</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 4B">4B</button>
+                            <span class="seat-aisle" aria-hidden="true">4</span>
+                            <button class="seat booked" type="button" disabled aria-label="Seat 4C, booked">4C</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 4D">4D</button>
+                        </div>
+                        <div class="seat-row">
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 5A">5A</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 5B">5B</button>
+                            <span class="seat-aisle" aria-hidden="true">5</span>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 5C">5C</button>
+                            <button class="seat" type="button" onclick="toggleSeatSelection(this)" aria-label="Seat 5D">5D</button>
+                        </div>
+                    </div>
+                    <p class="seat-availability-note">Demo availability is based on the displayed seat map and bookings made during this session; it is not live inventory.</p>
+                </section>
+
+                <aside class="seat-control-panel" aria-label="Seat selection controls">
+                    <section class="seat-control-card">
+                        <span class="seat-section-kicker">BOOKING OPTIONS</span>
+                        <h3>How many seats?</h3>
+                        <label for="requestedSeatCount">Number of passengers</label>
+                        <input id="requestedSeatCount" type="number" min="1" max="20" value="1"
+                               inputmode="numeric" aria-describedby="seatStatus">
+                        <button class="greedy-button" type="button" onclick="runGreedySeatAllocation()">
+                            <span aria-hidden="true">✦</span> Suggest seats for me
+                        </button>
+                        <p class="greedy-help">SmartBus checks the available seats from front to back using Greedy Seat Allocation.</p>
+                    </section>
+
+                    <section class="suggested-seat-card" aria-labelledby="suggestedSeatsHeading">
+                        <div class="suggested-heading">
+                            <span class="suggested-icon" aria-hidden="true">✓</span>
+                            <div><span class="seat-section-kicker">YOUR CHOICE</span><h3 id="suggestedSeatsHeading">Selected seats</h3></div>
+                        </div>
+                        <p id="selectedSeat" class="suggested-seat-values">None selected</p>
+                        <p id="seatStatus" class="phase3-status" role="status" aria-live="polite">
+                            Select a date and choose seats, or use SmartBus suggestions.
+                        </p>
+                        <button class="clear-suggestions-button" type="button" onclick="clearGreedySeatAllocation()">
+                            Clear suggestions
+                        </button>
+                    </section>
+
+                    <button id="confirmSeatsButton" class="primary-btn seat-confirm-button" type="button"
+                            onclick="goToPassengerStep()" disabled>
+                        Continue to passenger details <span aria-hidden="true">→</span>
+                    </button>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ================= PAYMENT ================= -->
+
+    <section class="page hidden" id="payment">
+
+        <div class="content payment-content">
+            <div class="payment-page-heading">
+                <div>
+                    <div class="step">STEP 5 OF 6 · CHECKOUT</div>
+                    <h2>Complete your booking</h2>
+                    <p>Choose how you’d like to pay for your trip.</p>
+                </div>
+                <span class="checkout-lock" aria-label="Demo checkout">🔒 Demo checkout</span>
+            </div>
+
+            <p class="demo-payment-notice">
+                <strong>Practice checkout only.</strong> No payment gateway is connected and no money will be charged.
+                Use sample details only — do not enter real card or UPI information.
+            </p>
+
+            <div class="payment-layout">
+                <div class="payment-main">
+                    <section class="payment-panel" aria-labelledby="paymentMethodHeading">
+                        <div class="payment-panel-heading">
+                            <span class="payment-step-number">1</span>
+                            <div>
+                                <h3 id="paymentMethodHeading">Payment method</h3>
+                                <p>Select a demo payment option</p>
+                            </div>
+                        </div>
+
+                        <fieldset class="payment-methods">
+                            <legend class="visually-hidden">Choose a demo payment method</legend>
+                            <label class="payment-method selected" for="methodUpi">
+                                <input id="methodUpi" type="radio" name="paymentMethod" value="UPI" checked>
+                                <span class="method-icon" aria-hidden="true">◉</span>
+                                <span class="method-copy"><strong>UPI</strong><small>Google Pay, PhonePe, etc.</small></span>
+                                <span class="method-check" aria-hidden="true">✓</span>
+                            </label>
+                            <label class="payment-method" for="methodCard">
+                                <input id="methodCard" type="radio" name="paymentMethod" value="Card">
+                                <span class="method-icon" aria-hidden="true">▰</span>
+                                <span class="method-copy"><strong>Card</strong><small>Credit or debit card</small></span>
+                                <span class="method-check" aria-hidden="true">✓</span>
+                            </label>
+                            <label class="payment-method" for="methodCash">
+                                <input id="methodCash" type="radio" name="paymentMethod" value="Cash">
+                                <span class="method-icon" aria-hidden="true">₹</span>
+                                <span class="method-copy"><strong>Pay later</strong><small>Cash when boarding</small></span>
+                                <span class="method-check" aria-hidden="true">✓</span>
+                            </label>
+                        </fieldset>
+
+                        <div id="upiBox" class="payment-method-panel">
+                            <label for="upiId">UPI ID</label>
+                            <input type="text" id="upiId" placeholder="demo@upi" autocomplete="off"
+                                   aria-describedby="upiHelp">
+                            <small id="upiHelp" class="field-hint">Use a sample ID such as demo@upi.</small>
+                        </div>
+
+                        <div id="cardBox" class="payment-method-panel" hidden>
+                            <div class="card-form-heading">
+                                <strong>Card details</strong>
+                                <span aria-label="Accepted card networks">VISA · Mastercard · RuPay</span>
+                            </div>
+                            <label for="cardName">Name on card</label>
+                            <input type="text" id="cardName" placeholder="Demo cardholder" autocomplete="off">
+                            <label for="cardNumber">Card number</label>
+                            <input type="text" id="cardNumber" inputmode="numeric" maxlength="19"
+                                   placeholder="0000 0000 0000 0000" autocomplete="off">
+                            <div class="card-field-row">
+                                <div>
+                                    <label for="cardExpiry">Expiry date</label>
+                                    <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5"
+                                           placeholder="MM/YY" autocomplete="off">
+                                </div>
+                                <div>
+                                    <label for="cardCvv">CVV</label>
+                                    <input type="password" id="cardCvv" inputmode="numeric" maxlength="4"
+                                           placeholder="•••" autocomplete="off">
+                                </div>
+                            </div>
+                            <small class="field-hint">Enter made-up sample values only. Card details are not saved or sent anywhere.</small>
+                        </div>
+
+                        <div id="cashBox" class="payment-method-panel cash-payment-panel" hidden>
+                            <strong>Pay when you board</strong>
+                            <p>Reserve your seat now and pay the driver in cash before departure. No online payment is simulated.</p>
+                        </div>
+                    </section>
+
+                    <div class="payment-assurance" aria-label="Demo checkout information">
+                        <span aria-hidden="true">ⓘ</span>
+                        <p>This is a front-end demo. Sample details are checked locally and are never sent to a payment provider.</p>
+                    </div>
+
+                    <p id="paymentStatus" class="phase3-status" role="status" aria-live="polite"></p>
+                    <button id="paymentSubmit" class="primary-btn payment-submit" type="button" onclick="makePayment()">
+                        Pay ₹0 (Demo)
+                    </button>
+                    <button class="back-btn payment-back" type="button" onclick="showPage('stepPassenger')">
+                        ← Back to passenger details
+                    </button>
+                </div>
+
+                <aside class="payment-summary-panel" aria-labelledby="paymentSummaryHeading">
+                    <div class="summary-title">
+                        <h3 id="paymentSummaryHeading">Trip summary</h3>
+                        <span id="summarySeatCount">1 seat</span>
+                    </div>
+                    <div id="paymentSummary" class="payment-trip-summary">
+                        <div class="payment-route">
+                            <span class="route-icon" aria-hidden="true">🚌</span>
+                            <div><strong id="summaryRoute">Your route</strong><span id="summaryBus">Selected bus</span></div>
+                        </div>
+                        <div class="summary-detail"><span>Passenger</span><strong id="summaryPassenger">—</strong></div>
+                        <div class="summary-detail"><span>Travel date</span><strong id="summaryDate">—</strong></div>
+                        <div class="summary-detail"><span>Seat</span><strong id="summarySeat">—</strong></div>
+                    </div>
+                    <div class="summary-fare">
+                        <div><span>Ticket fare</span><strong id="summaryFare">₹0</strong></div>
+                        <div><span>Taxes &amp; fees</span><strong>Included</strong></div>
+                        <div class="summary-total"><span>Total to pay</span><strong id="summaryTotal">₹0</strong></div>
+                    </div>
+                    <p class="summary-note">Final amount. No extra checkout fees.</p>
+                </aside>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- ================= SUCCESS ================= -->
+
+    <section class="page hidden" id="success">
+
+        <div class="content welcome">
+
+            <div class="step">STEP 6 OF 6</div>
+
+            <div class="success-icon">✅</div>
+
+            <h2>Booking Confirmed</h2>
+
+            <p>Thank you for booking with SmartBus!</p>
+            <p>Have a Happy and Safe Journey!</p>
+            <p class="demo-payment-confirmation">Demo payment was simulated — no money was charged.</p>
+
+            <div id="bookingDetails" class="ticket"></div>
+
+            <button class="primary-btn" onclick="newReservation()">
+                🎫 New Reservation
+            </button>
+
+            <button class="feature-btn" onclick="showHistory()">
+                📚 Reservation Records
+            </button>
+
+            <button class="back-btn" onclick="showPage('welcome')">
+                ← Home
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= HISTORY ================= -->
+
+    <section class="page hidden" id="history">
+
+        <div class="content">
+
+            <div class="step">PHASE 1 • STACK / LINKED LIST</div>
+
+            <h2>📚 Reservation Records</h2>
+
+            <div class="data-structure-box">
+                <strong>Stack:</strong>
+                Latest action appears first.
+            </div>
+
+            <div id="historyList" class="history-list">
+                No history available.
+            </div>
+
+            <h3>Confirmed Reservations</h3>
+
+            <div id="reservationHistory" class="history-list">
+                No reservations available.
+            </div>
+
+            <button class="back-btn" onclick="goBackFromHistory()">
+    ← Back to Home
+</button>
+
+        </div>
+
+    </section>
+
+
+    <footer class="site-footer">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <span class="footer-bus-icon" aria-hidden="true">🚌</span>
+                <div><strong>SmartBus</strong><p>Travel made simple.</p></div>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <button type="button" onclick="returnHome()">Home</button>
+                <button type="button" onclick="startReservation()">Book tickets</button>
+                <button type="button" onclick="showJourneyPlanner()">Track bus</button>
+                <button type="button" onclick="openMyBookings()">My bookings</button>
+                <button type="button" class="footer-academic-link" onclick="openPhase4Demo()">Academic Demonstrations</button>
+                <button type="button" onclick="showEmergency()">Travel Safety &amp; Assistance</button>
+                <button id="footerLogoutButton" type="button" class="hidden" onclick="logout()">Sign Out</button>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 SmartBus • Bus Reservation Management System</span>
+            <span>Routes and fares shown are from the current SmartBus demo schedule.</span>
+        </div>
+    </footer>
+
+</div>
+<script src="phase 1/linkedList.js"></script>
+<script src="phase 1/priorityQueue.js"></script>
+<script src="phase 1/stack.js"></script>
+
+<script src="phase 2/binaryTree.js"></script>
+<script src="phase 2/graph.js"></script>
+<script src="phase 3/searching.js"></script>
+<script src="phase 3/sorting.js"></script>
+<script src="phase 4/greedySeatAllocation.js"></script>
+<script src="phase 4/seatPreferenceOptimization.js"></script>
+<script src="phase 4/busRouteBacktracking.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
